@@ -182,6 +182,20 @@ class TreeIOTestCase(unittest.TestCase):
         self.assertEqual(wd.children(wd.root)[3].data, False)
         self.assertEqual(wd.children(wd.root)[4].data, 0)
 
+    def test_from_json_round_trips_single_node_tree(self):
+        """A tree with only a root node exports as its bare tag, so from_json must accept that."""
+        tree = Tree()
+        tree.create_node("Solo", "solo")
+
+        exported = tree.to_json()
+        self.assertEqual(json.loads(exported), "Solo")
+
+        restored = Tree.from_json(exported)
+
+        self.assertEqual(restored.size(), 1)
+        self.assertEqual(restored.get_node(restored.root).tag, "Solo")
+        self.assertEqual(restored.to_json(), exported)
+
     def test_from_map_basic(self):
         """Test from_map basic functionality."""
         child_parent_dict = {"CEO": None, "CTO": "CEO", "CFO": "CEO", "VP_Eng": "CTO", "Developer": "VP_Eng"}

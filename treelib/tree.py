@@ -245,6 +245,11 @@ class Tree(object):
         tree = cls()
         json_parsed = json.loads(raw)
 
+        if not isinstance(json_parsed, dict):
+            # A tree that only has a root node exports as its bare tag, see to_dict.
+            tree.create_node(tag=json_parsed)
+            return tree
+
         def _append_node(subtree, parent_id=None):
             for tag, node_info in subtree.items():
                 node_id = node_info.get("id") or None
