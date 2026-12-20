@@ -1732,26 +1732,27 @@ class Tree(object):
     ) -> None:
         """
         Save the tree into file for offline analysis.
+
+        The rendered tree is appended to ``filename``. The file is opened once
+        and closed when writing finishes, even if rendering raises.
         """
+        with open(filename, "ab") as f:
 
-        def _write_line(line, f):
-            f.write(line + b"\n")
+            def handler(line):
+                f.write(line + b"\n")
 
-        def handler(x):
-            return _write_line(x, open(filename, "ab"))
-
-        self.__print_backend(
-            nid,
-            level,
-            idhidden,
-            filter,
-            key,
-            reverse,
-            line_type,
-            data_property,
-            sorting,
-            func=handler,
-        )
+            self.__print_backend(
+                nid,
+                level,
+                idhidden,
+                filter,
+                key,
+                reverse,
+                line_type,
+                data_property,
+                sorting,
+                func=handler,
+            )
 
     def show(
         self,

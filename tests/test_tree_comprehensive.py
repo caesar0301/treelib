@@ -160,6 +160,38 @@ class TreeComprehensiveTestCase(unittest.TestCase):
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
 
+    def test_save2file_opens_file_once_and_appends(self):
+        """save2file opens the target once, closes it, and appends to existing content."""
+        with tempfile.NamedTemporaryFile(mode="wb", delete=False) as tmp:
+            tmp.write(b"existing\n")
+            tmp_path = tmp.name
+
+        try:
+            opened = []
+            real_open = open
+
+            def tracking_open(*args, **kwargs):
+                f = real_open(*args, **kwargs)
+                if args and args[0] == tmp_path:
+                    opened.append(f)
+                return f
+
+            with patch("builtins.open", side_effect=tracking_open):
+                self.tree.save2file(tmp_path)
+
+            self.assertEqual(len(opened), 1)
+            self.assertTrue(opened[0].closed)
+
+            with open(tmp_path, "r", encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            self.assertEqual(lines[0], "existing")
+            self.assertEqual(len(lines), 1 + len(self.tree))
+            self.assertIn("Grandpa", lines[1])
+
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
     def test_save2file_with_parameters(self):
         """Test save2file with various parameters."""
         with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:
