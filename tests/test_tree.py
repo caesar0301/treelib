@@ -12,6 +12,7 @@ from treelib.exceptions import (
     DuplicatedNodeIdError,
     LinkPastRootNodeError,
     MultipleRootError,
+    NodePropertyError,
 )
 from treelib.tree import LoopError, NodeIDAbsentError
 
@@ -1305,6 +1306,24 @@ Hárry
                 for identifier, node in nodes.items():
                     self.assertIs(tree[identifier], node)
                     self.assertEqual(node.identifier, identifier)
+
+    def test_update_node_rejects_none_identifier_before_changes(self):
+        for identifier in ("r", "a", "a1"):
+            with self.subTest(identifier=identifier):
+                tree = self.get_t1()
+                node = tree[identifier]
+                nodes = list(tree.nodes.items())
+                before = tree.show(stdout=False, idhidden=False)
+                tag = node.tag
+                with self.assertRaises(NodePropertyError):
+                    tree.update_node(identifier, tag="Changed", identifier=None)
+                self.assertEqual(list(tree.nodes.items()), nodes)
+                self.assertIs(tree[identifier], node)
+                self.assertEqual(node.identifier, identifier)
+                self.assertEqual(tree.root, "r")
+                self.assertEqual(tree.parent("a1").identifier, "a")
+                self.assertEqual(node.tag, tag)
+                self.assertEqual(tree.show(stdout=False, idhidden=False), before)
 
     def test_update_node_rejects_unhashable_identifier_before_changes(self):
         """An invalid dictionary key must not remove the original node."""

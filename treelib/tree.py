@@ -54,6 +54,7 @@ from .exceptions import (
     LoopError,
     MultipleRootError,
     NodeIDAbsentError,
+    NodePropertyError,
 )
 from .node import Node
 
@@ -1943,11 +1944,14 @@ class Tree(object):
         :param nid: the identifier of modified node
         :param attrs: attribute pairs recognized by Node object
         :raises DuplicatedNodeIdError: if the new identifier belongs to another node
+        :raises NodePropertyError: if the new identifier is None
         :return: None
         """
         cn = self[nid]
         if "identifier" in attrs:
             identifier = attrs["identifier"]
+            if identifier is None:
+                raise NodePropertyError("Node identifier cannot be None")
             if identifier != nid and identifier in self._nodes:
                 raise DuplicatedNodeIdError("Can't update node with ID '%s'" % identifier)
         for attr, val in iteritems(attrs):
