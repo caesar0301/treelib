@@ -26,10 +26,6 @@ Key Features:
     - Subtree operations and filtering
     - Tree metrics and analysis tools
 """
-try:
-    from builtins import str as text
-except ImportError:
-    from __builtin__ import str as text  # type: ignore
 
 import codecs
 import json
@@ -1573,7 +1569,7 @@ class Tree:
 
         set_joint = set(new_tree._nodes) & set(self._nodes)  # joint keys
         if set_joint:
-            raise ValueError("Duplicated nodes %s exists." % list(map(text, set_joint)))
+            raise ValueError("Duplicated nodes %s exists." % list(map(str, set_joint)))
 
         for cid, node in new_tree.nodes.items():
             if deep:
