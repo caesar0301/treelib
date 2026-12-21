@@ -3,6 +3,7 @@
 from __future__ import unicode_literals
 
 import json
+import io
 import os
 import sys
 import unittest
@@ -702,6 +703,38 @@ Hárry
         finally:
             sys.stdout.close()
             sys.stdout = sys.__stdout__  # stops from printing to console
+
+    def test_show_end(self):
+        expected = """Hárry
+├── Bill
+│   └── George
+└── Jane
+    └── Diane
+"""
+
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            self.tree.show()
+        finally:
+            sys.stdout = sys.__stdout__
+        self.assertEqual(captured_output.getvalue(), encode(expected + "\n"))
+
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            self.tree.show(end="\n")
+        finally:
+            sys.stdout = sys.__stdout__
+        self.assertEqual(captured_output.getvalue(), encode(expected))
+
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            self.tree.show(end="")
+        finally:
+            sys.stdout = sys.__stdout__
+        self.assertEqual(captured_output.getvalue(), encode(expected.rstrip("\n")))
 
     def tearDown(self):
         self.tree = None
