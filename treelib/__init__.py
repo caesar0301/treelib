@@ -57,15 +57,6 @@ Common Use Cases:
     - Abstract syntax trees
     - Family trees and genealogy
 
-Compatibility Note:
-    To ensure string compatibility between Python 2.x and 3.x, treelib follows
-    Python 3.x string handling conventions. All strings are handled as unicode.
-
-    For Python 2.x users with non-ASCII characters, enable unicode literals:
-
-    .. code-block:: python
-
-       from __future__ import unicode_literals
 """
 
 from .node import Node  # noqa: F401
