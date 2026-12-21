@@ -444,13 +444,13 @@ class Tree(object):
                 # Use in logging
                 logger.info(f"Current tree structure:\n{tree}")
         """
-        self._reader = ""
+        lines = []
 
         def write(line):
-            self._reader += line.decode("utf-8") + "\n"
+            lines.append(line.decode("utf-8") + "\n")
 
         self.__print_backend(func=write)
-        return self._reader
+        return "".join(lines)
 
     def __print_backend(
         self,
@@ -1852,10 +1852,10 @@ class Tree(object):
             indentation and connection lines. Very large trees may be truncated
             for performance reasons.
         """
-        self._reader = ""
+        lines = []
 
         def write(line):
-            self._reader += line.decode("utf-8") + "\n"
+            lines.append(line.decode("utf-8") + "\n")
 
         try:
             self.__print_backend(
@@ -1873,10 +1873,11 @@ class Tree(object):
         except NodeIDAbsentError:
             print("Tree is empty")
 
+        output = "".join(lines)
         if stdout:
-            print(self._reader)
+            print(output)
         else:
-            return self._reader
+            return output
 
     def siblings(self, nid: str) -> NodeList:
         """

@@ -371,9 +371,8 @@ class TreeCase(unittest.TestCase):
         new_tree.create_node("Mark", "mark", parent="jill")
         self.tree.paste("jane", new_tree)
         self.assertEqual("jill" in self.tree.is_branch("jane"), True)
-        self.tree.show()
         self.assertEqual(
-            self.tree._reader,
+            self.tree.show(stdout=False),
             """Hárry
 ├── Bill
 │   └── George
@@ -386,9 +385,8 @@ class TreeCase(unittest.TestCase):
         self.tree.remove_node("jill")
         self.assertNotIn("jill", self.tree.nodes.keys())
         self.assertNotIn("mark", self.tree.nodes.keys())
-        self.tree.show()
         self.assertEqual(
-            self.tree._reader,
+            self.tree.show(stdout=False),
             """Hárry
 ├── Bill
 │   └── George
@@ -690,6 +688,18 @@ Hárry
 """
 
         assert str(self.tree) == encode(expected_result)
+
+    def test_show_with_nested_render(self):
+        expected = str(self.tree)
+        snapshots = []
+
+        def include(node):
+            if node.identifier == self.tree.root:
+                snapshots.append(str(self.tree))
+            return True
+
+        self.assertEqual(self.tree.show(filter=include, stdout=False), expected)
+        self.assertEqual(snapshots, [expected])
 
     def test_show(self):
         if sys.version_info[0] < 3:
