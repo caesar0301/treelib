@@ -35,7 +35,6 @@ include = [
 
 [tool.poetry.dependencies]
 python = "^3.7"
-six = ">=1.13.0"
 
 [tool.poetry.group.dev.dependencies]
 # Testing dependencies - pytest for all Python versions
@@ -55,4 +54,4 @@ line-length = 120
 
 [build-system]
 requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api" 
+build-backend = "poetry.core.masonry.api"

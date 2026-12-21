@@ -26,8 +26,6 @@ Key Features:
     - Subtree operations and filtering
     - Tree metrics and analysis tools
 """
-from __future__ import print_function, unicode_literals
-
 try:
     from builtins import str as text
 except ImportError:
@@ -38,14 +36,8 @@ import json
 import sys
 import uuid
 from copy import deepcopy
+from io import StringIO
 from typing import Any, Callable, Dict, Iterator, List, Optional, Union, cast
-
-from six import iteritems, python_2_unicode_compatible
-
-try:
-    from StringIO import StringIO  # type: ignore
-except ImportError:
-    from io import StringIO
 
 from .exceptions import (
     DuplicatedNodeIdError,
@@ -79,8 +71,7 @@ else:
 __author__ = "chenxm"
 
 
-@python_2_unicode_compatible
-class Tree(object):
+class Tree:
     """
     Hierarchical tree data structure.
 
@@ -232,7 +223,7 @@ class Tree(object):
 
         if tree is not None:
             self.root = tree.root
-            for nid, node in iteritems(tree.nodes):
+            for nid, node in tree.nodes.items():
                 new_node = deepcopy(node) if deep else node
                 self._nodes[nid] = new_node
                 if tree.identifier != self._identifier:
@@ -1584,7 +1575,7 @@ class Tree(object):
         if set_joint:
             raise ValueError("Duplicated nodes %s exists." % list(map(text, set_joint)))
 
-        for cid, node in iteritems(new_tree.nodes):
+        for cid, node in new_tree.nodes.items():
             if deep:
                 node = deepcopy(new_tree[node])
             self._nodes.update({cid: node})
@@ -1960,7 +1951,7 @@ class Tree(object):
                 raise NodePropertyError("Node identifier cannot be None")
             if identifier != nid and identifier in self._nodes:
                 raise DuplicatedNodeIdError("Can't update node with ID '%s'" % identifier)
-        for attr, val in iteritems(attrs):
+        for attr, val in attrs.items():
             if attr == "identifier":
                 # Updating node id meets following contraints:
                 # * Update node identifier property
