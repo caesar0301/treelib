@@ -448,12 +448,15 @@ class TreeComprehensiveTestCase(unittest.TestCase):
 
     def test_expand_tree_zigzag_mode(self):
         """Test expand_tree with ZIGZAG mode."""
-        zigzag_nodes = list(self.tree.expand_tree(mode=Tree.ZIGZAG))
+        self.tree.create_node("Son", "son", parent="me")
+        self.tree.create_node("Niece", "niece", parent="sister")
+        self.tree.create_node("Nephew", "nephew", parent="sister")
 
-        # Should start with root
-        self.assertEqual(zigzag_nodes[0], "grandpa")
-        # Should include all nodes
-        self.assertEqual(len(zigzag_nodes), len(self.tree))
+        zigzag_nodes = list(self.tree.expand_tree(mode=Tree.ZIGZAG))
+        self.assertEqual(
+            zigzag_nodes,
+            ["grandpa", "uncle", "dad", "me", "sister", "cousin", "nephew", "niece", "son"],
+        )
 
     def test_expand_tree_with_key_sorting(self):
         """Test expand_tree with custom key function."""

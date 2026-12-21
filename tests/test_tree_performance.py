@@ -92,6 +92,23 @@ class TreePerformanceTestCase(unittest.TestCase):
 
             print(f"{method_name} traversal: {traversal_time:.3f}s for {len(nodes)} nodes")
 
+    def test_wide_tree_traversal(self):
+        """Visiting a leaf should not copy all its remaining siblings."""
+        tree = Tree()
+        tree.create_node("root", "root")
+        children = [str(i) for i in range(80000)]
+        for child in children:
+            tree.create_node(child, child, parent="root")
+
+        for mode in (Tree.DEPTH, Tree.WIDTH, Tree.ZIGZAG):
+            with self.subTest(mode=mode):
+                start = time.perf_counter()
+                nodes = list(tree.expand_tree(mode=mode, sorting=False))
+                elapsed = time.perf_counter() - start
+                expected = children[::-1] if mode == Tree.ZIGZAG else children
+                self.assertEqual(nodes, ["root"] + expected)
+                self.assertLess(elapsed, self.performance_threshold)
+
     def test_node_lookup_performance(self):
         """Test performance of node lookup operations."""
         # Create tree with many nodes

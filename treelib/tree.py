@@ -37,6 +37,7 @@ import codecs
 import json
 import sys
 import uuid
+from collections import deque
 from copy import deepcopy
 from typing import Any, Callable, Dict, Iterator, List, Optional, Union, cast
 
@@ -1048,8 +1049,8 @@ class Tree(object):
                 print(f"Level {level}: {tree[node_id].tag}")
 
         Performance:
-            - Time complexity: O(n) where n is number of visited nodes
-            - Memory: O(h) where h is tree height (for traversal stack)
+            - Time: O(n) for n nodes examined, plus any sibling sorting
+            - Memory: O(n) in the worst case, e.g. a root with n - 1 children
             - Generator-based: memory efficient for large trees
 
         Note:
@@ -1064,37 +1065,40 @@ class Tree(object):
         filter = (lambda x: True) if (filter is None) else filter
         if filter(self[nid]):
             yield nid
-            queue = [self[i] for i in self[nid].successors(self._identifier) if filter(self[i])]
-            if mode in [self.DEPTH, self.WIDTH]:
+            children = [self[i] for i in self[nid].successors(self._identifier) if filter(self[i])]
+            if mode in (self.DEPTH, self.WIDTH):
                 if sorting:
-                    queue.sort(key=key, reverse=reverse)
+                    children.sort(key=key, reverse=reverse)
+                queue = deque(children)
                 while queue:
-                    yield queue[0].identifier
-                    expansion = [self[i] for i in queue[0].successors(self._identifier) if filter(self[i])]
+                    node = queue.popleft()
+                    yield node.identifier
+                    children = [self[i] for i in node.successors(self._identifier) if filter(self[i])]
                     if sorting:
-                        expansion.sort(key=key, reverse=reverse)
-                    if mode is self.DEPTH:
-                        queue = expansion + queue[1:]  # depth-first
-                    elif mode is self.WIDTH:
-                        queue = queue[1:] + expansion  # width-first
+                        children.sort(key=key, reverse=reverse)
+                    if mode == self.DEPTH:
+                        # extendleft reverses its input, so reverse first to preserve sibling order.
+                        children.reverse()
+                        queue.extendleft(children)
+                    else:
+                        queue.extend(children)
 
             elif mode is self.ZIGZAG:
                 # Suggested by Ilya Kuprik (ilya-spy@ynadex.ru).
-                stack_fw: NodeList = []
-                queue.reverse()
-                stack = stack_bw = queue
-                direction = False
+                stack = children
+                next_level: NodeList = []
+                right_to_left = True
                 while stack:
-                    expansion = [self[i] for i in stack[0].successors(self._identifier) if filter(self[i])]
-                    yield stack.pop(0).identifier
-                    if direction:
-                        expansion.reverse()
-                        stack_bw = expansion + stack_bw
-                    else:
-                        stack_fw = expansion + stack_fw
+                    node = stack.pop()
+                    children = [self[i] for i in node.successors(self._identifier) if filter(self[i])]
+                    yield node.identifier
+                    # The next level will be popped in reverse order.
+                    if right_to_left:
+                        children.reverse()
+                    next_level.extend(children)
                     if not stack:
-                        direction = not direction
-                        stack = stack_fw if direction else stack_bw
+                        stack, next_level = next_level, stack
+                        right_to_left = not right_to_left
 
             else:
                 raise ValueError("Traversal mode '{}' is not supported".format(mode))
