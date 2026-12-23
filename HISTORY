@@ -3,9 +3,12 @@
 Dec 27, 2026 V1.9.0
 Add Tree.from_json() and optional identifiers in to_dict()/to_json().
 create_node() forwards extra keyword arguments to custom node classes.
+show() accepts end= to control the trailing newline.
 update_node() rejects duplicate and None identifiers; move_node() rejects moving a node under itself.
-Fix link_past_node() leaving stale links on shared nodes; from_json() keeps falsy data.
-save2file() opens the output file once.
+Fix link_past_node() and remove_node() leaving stale links on nodes; from_json() keeps falsy data.
+Fix paste() and merge() with deep=True, which always raised NodeIDAbsentError.
+Fix show() duplicating rows when a filter calls str(tree).
+expand_tree() is much faster on wide trees; save2file() opens the output file once.
 Notice: treelib 2.0 will drop support for end-of-life Python versions (at least 3.7-3.9); pip keeps installing 1.x on those versions.
 
 Mar 27, 2023 V1.6.3
