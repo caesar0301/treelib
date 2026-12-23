@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "treelib"
-version = "1.8.0"
+version = "1.9.0"
 description = "A Python implementation of tree structure."
 authors = ["Xiaming Chen <chenxm35@gmail.com>"]
 license = "Apache-2.0"
