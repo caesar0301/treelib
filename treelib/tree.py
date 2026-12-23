@@ -1645,13 +1645,10 @@ class Tree(object):
         for id_ in removed:
             if id_ == self.root:
                 self.root = None
-            self.__update_bpointer(id_, None)
-            for cid in self[id_].successors(self._identifier) or []:
-                self.__update_fpointer(id_, cid, self.node_class.DELETE)
+            self[id_].reset_pointers(self._identifier)
 
         # Update parent info
         self.__update_fpointer(parent, identifier, self.node_class.DELETE)
-        self.__update_bpointer(identifier, None)
 
         for id_ in removed:
             self.nodes.pop(id_)
