@@ -6,6 +6,7 @@ create_node() forwards extra keyword arguments to custom node classes.
 update_node() rejects duplicate and None identifiers; move_node() rejects moving a node under itself.
 Fix link_past_node() leaving stale links on shared nodes; from_json() keeps falsy data.
 save2file() opens the output file once.
+Notice: treelib 2.0 will drop support for end-of-life Python versions (at least 3.7-3.9); pip keeps installing 1.x on those versions.
 
 Mar 27, 2023 V1.6.3
 Apply to black code style. Migrate future to six
