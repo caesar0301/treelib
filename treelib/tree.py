@@ -1773,6 +1773,7 @@ class Tree(object):
         data_property: Optional[str] = None,
         stdout: bool = True,
         sorting: bool = True,
+        end: str = "\n\n",
     ) -> Optional[str]:
         """
         Display the tree structure in a beautiful hierarchical format.
@@ -1803,6 +1804,9 @@ class Tree(object):
             stdout: If True, print to console. If False, return as string.
             sorting: If True, sort nodes at each level. If False, preserve
                     insertion order (key and reverse are ignored).
+            end: String appended after the last rendered line when printing.
+                 Defaults to two newline characters, preserving the existing
+                 trailing blank line.
 
         Returns:
             str or None: If stdout=False, returns formatted string.
@@ -1853,10 +1857,10 @@ class Tree(object):
             indentation and connection lines. Very large trees may be truncated
             for performance reasons.
         """
-        self._reader = ""
+        lines = []
 
         def write(line):
-            self._reader += line.decode("utf-8") + "\n"
+            lines.append(line.decode("utf-8"))
 
         try:
             self.__print_backend(
@@ -1874,8 +1878,12 @@ class Tree(object):
         except NodeIDAbsentError:
             print("Tree is empty")
 
+        self._reader = "\n".join(lines) + ("\n" if lines else "")
         if stdout:
-            print(self._reader)
+            if lines:
+                print("\n".join(lines), end=end)
+            else:
+                print(self._reader)
         else:
             return self._reader
 
