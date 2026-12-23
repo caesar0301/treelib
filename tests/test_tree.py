@@ -896,6 +896,29 @@ Hárry
         self.assertNotIn("jill", self.tree)
         self.assertNotIn("jill", self.tree.is_branch("diane"))
 
+    def test_paste_deep(self):
+        t1 = self.get_t1()
+        t2 = self.get_t2()
+        t2_render = t2.show(stdout=False)
+        t1.paste(nid="r", new_tree=t2, deep=True)
+
+        self.assertEqual(set(t1._nodes.keys()), {"r", "r2", "a", "a1", "b", "c", "d", "d1"})
+        self.assertEqual(t1.parent("r2").identifier, "r")
+        # Pasted nodes are copies, and the source tree is left untouched
+        for nid in t2.nodes:
+            self.assertIsNot(t1[nid], t2[nid])
+        self.assertEqual(t2.show(stdout=False), t2_render)
+        t1["d1"].tag = "changed"
+        self.assertNotEqual(t2["d1"].tag, "changed")
+
+    def test_merge_deep(self):
+        t1 = self.get_t1()
+        t2 = self.get_t2()
+        t1.merge(nid="b", new_tree=t2, deep=True)
+        self.assertEqual({c.identifier for c in t1.children("b")}, {"c", "d"})
+        for nid in ("c", "d", "d1"):
+            self.assertIsNot(t1[nid], t2[nid])
+
     def test_paste_duplicate_nodes(self):
         t1 = Tree()
         t1.create_node(identifier="A")
