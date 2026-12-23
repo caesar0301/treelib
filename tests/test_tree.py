@@ -170,6 +170,15 @@ class TreeCase(unittest.TestCase):
         self.assertEqual(self.tree.get_node("jill") is None, True)
         self.assertEqual(self.tree.get_node("mark") is None, True)
 
+    def test_removed_node_can_be_reused_without_old_children(self):
+        root = self.tree[self.tree.root]
+        other = Tree(self.tree, deep=False)
+        self.assertEqual(self.tree.remove_node(root.identifier), 5)
+        self.assertEqual(root.successors(self.tree.identifier), [])
+        self.assertEqual(len(other.children(root.identifier)), 2)
+        self.tree.add_node(root)
+        self.assertEqual(self.tree.children(root.identifier), [])
+
     def test_tree_wise_depth(self):
         # Try getting the level of this tree
         self.assertEqual(self.tree.depth(), 2)
