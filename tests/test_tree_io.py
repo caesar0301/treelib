@@ -226,6 +226,19 @@ class TreeIOTestCase(unittest.TestCase):
         child_node = tree["child1"]
         self.assertEqual(child_node.data["level"], 1)
 
+    def test_from_map_missing_parent(self):
+        with self.assertRaises(ValueError):
+            Tree.from_map({"root": None, "child": "root", "lost": "missing"})
+
+    def test_from_map_disconnected_cycle(self):
+        with self.assertRaises(ValueError):
+            Tree.from_map({"root": None, "a": "b", "b": "a"})
+
+    def test_from_map_children_before_parents(self):
+        tree = Tree.from_map({"leaf": "child", "child": "root", "root": None})
+        self.assertEqual(tree.size(), 3)
+        self.assertEqual(tree.parent("leaf").identifier, "child")
+
     def test_from_map_invalid_input(self):
         """Test from_map with invalid input."""
         # No root (no None parent)
