@@ -13,7 +13,7 @@ build:
 
 about:
     home: https://treelib.readthedocs.io/en/latest/
-    summary: An efficient implementation of tree data structure in python 2/3.
+    summary: An efficient implementation of tree data structure in python.
 
 requirements:
   build:
