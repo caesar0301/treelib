@@ -247,9 +247,29 @@ class NodeCase(unittest.TestCase):
         self.assertEqual(self.node1.predecessor(self.tree_id1), "parent")
         self.assertEqual(self.node1.successors(self.tree_id1), ["child1", "child2"])
 
-        # Verify that modifying one doesn't affect the other (deep copy)
+        # Verify that modifying one doesn't affect the other (shallow list copy)
         self.node1.successors(self.tree_id2).append("child3")
         self.assertNotEqual(self.node1.successors(self.tree_id1), self.node1.successors(self.tree_id2))
+
+    def test_clone_pointers_with_unpicklable_ids(self):
+        """clone_pointers copies the successor list without deepcopying node IDs."""
+        from threading import Lock
+        from treelib import Tree
+
+        root_id = Lock()
+        child_id = Lock()
+        self.node1.set_successors([child_id], tree_id=self.tree_id1)
+        self.node1.clone_pointers(self.tree_id1, self.tree_id2)
+
+        cloned = self.node1.successors(self.tree_id2)
+        self.assertIsNot(cloned, self.node1.successors(self.tree_id1))
+        self.assertIs(cloned[0], child_id)
+
+        tree = Tree()
+        tree.create_node("root", root_id)
+        tree.create_node("child", child_id, parent=root_id)
+        sub = tree.subtree(root_id)
+        self.assertIs(sub[root_id].successors(sub.identifier)[0], child_id)
 
     def test_reset_pointers(self):
         """Test reset_pointers method"""
