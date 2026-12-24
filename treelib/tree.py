@@ -35,6 +35,7 @@ except ImportError:
 
 import codecs
 import json
+import re
 import sys
 import uuid
 from collections import deque
@@ -2153,14 +2154,20 @@ class Tree(object):
                 sorting=sorting,
             ):
                 nid = self[n].identifier
-                label = str(self[n].tag).translate(str.maketrans({'"': r"\""}))
-                state = '"{0}" [label="{1}", shape={2}]'.format(nid, label, shape)
+                label = self._escape_dot(str(self[n].tag))
+                state = '"{0}" [label="{1}", shape={2}]'.format(
+                    self._escape_dot(str(nid)), label, shape
+                )
                 nodes.append(state)
 
                 for c in self.children(nid):
                     cid = c.identifier
                     edge = "->" if graph == "digraph" else "--"
-                    connections.append(('"{0}" ' + edge + ' "{1}"').format(nid, cid))
+                    connections.append(
+                        ('"{0}" ' + edge + ' "{1}"').format(
+                            self._escape_dot(str(nid)), self._escape_dot(str(cid))
+                        )
+                    )
 
         # write nodes and connections to dot format
         is_plain_file = filename is not None
@@ -2185,6 +2192,17 @@ class Tree(object):
             print(f.getvalue())
 
         f.close()
+
+    @staticmethod
+    def _escape_dot(value: str) -> str:
+        """Escape text for use inside a double-quoted DOT string."""
+        # Backslashes only need doubling where they would escape a quote;
+        # elsewhere they are kept so that "\\n" and friends still work.
+        return re.sub(
+            r'(\\*)("|\Z)',
+            lambda m: m.group(1) * 2 + ('\\"' if m.group(2) else ""),
+            value,
+        )
 
     @classmethod
     def from_map(

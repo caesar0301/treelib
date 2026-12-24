@@ -1763,6 +1763,24 @@ Hárry
         self.assertIn("graph tree", output)
         self.assertIn("box", output)
 
+    def test_to_graphviz_escapes_ids_and_labels(self):
+        """Quotes and trailing backslashes must not break DOT strings"""
+        tree = Tree()
+        tree.create_node("C:\\", 'a"b')
+        tree.create_node("line1\\nline2", "c\\", parent='a"b')
+
+        captured_output = io.StringIO()
+        sys.stdout = captured_output
+        try:
+            tree.to_graphviz()
+        finally:
+            sys.stdout = sys.__stdout__
+        output = captured_output.getvalue()
+
+        self.assertIn(r'"a\"b" [label="C:\\", shape=circle]', output)
+        self.assertIn(r'"c\\" [label="line1\nline2", shape=circle]', output)
+        self.assertIn(r'"a\"b" -> "c\\"', output)
+
     def test_tree_constants(self):
         """Test tree traversal constants"""
         self.assertEqual(Tree.ROOT, 0)
