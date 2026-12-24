@@ -56,6 +56,14 @@ Or install from source for the latest development features:
 **System Requirements:**
     * Python 3.7+
 
+.. note::
+
+   treelib 2.0 will drop support for older Python versions that have reached
+   end of life (at least 3.7, 3.8 and 3.9). pip only installs releases that
+   support your Python version, so users on those versions will keep getting
+   the latest 1.x release. To stay on 1.x on any Python version, pin
+   ``treelib<2``.
+
 🚀 Quick Start Guide
 ====================
 

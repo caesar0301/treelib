@@ -20,6 +20,12 @@ Tree implementation in python: simple for you to use.
 
     pip install -U treelib
 
+## Python support
+
+treelib 1.x supports Python 3.7 and newer.
+
+The next major version, treelib 2.0, will drop support for older Python versions that have reached end of life (at least 3.7, 3.8 and 3.9). If you are on one of them, nothing will break: pip only installs releases that support your Python version, so `pip install -U treelib` will keep giving you the latest 1.x release. To stay on 1.x on any Python version, pin `treelib<2`.
+
 ## Documentation
 
 For installation, APIs and examples, see http://treelib.readthedocs.io/en/latest/
