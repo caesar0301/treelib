@@ -2194,7 +2194,10 @@ class Tree(object):
         data_func: Optional[Callable[[str], Any]] = None,
     ) -> "Tree":
         """
-        takes a dict with child:parent, and form a tree
+        Build a tree from a child-to-parent mapping.
+
+        Raises ValueError if there is no unique root or any node is
+        unreachable from the root.
         """
         tree = Tree()
         if tree is None or tree.size() > 0:
@@ -2228,4 +2231,6 @@ class Tree(object):
                     data=data_func(child),
                 )
                 queue.append(child)
+        if tree.size() != len(child_parent_dict):
+            raise ValueError("not all nodes are reachable from the root")
         return tree
