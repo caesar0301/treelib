@@ -2155,18 +2155,14 @@ class Tree(object):
             ):
                 nid = self[n].identifier
                 label = self._escape_dot(str(self[n].tag))
-                state = '"{0}" [label="{1}", shape={2}]'.format(
-                    self._escape_dot(str(nid)), label, shape
-                )
+                state = '"{0}" [label="{1}", shape={2}]'.format(self._escape_dot(str(nid)), label, shape)
                 nodes.append(state)
 
                 for c in self.children(nid):
                     cid = c.identifier
                     edge = "->" if graph == "digraph" else "--"
                     connections.append(
-                        ('"{0}" ' + edge + ' "{1}"').format(
-                            self._escape_dot(str(nid)), self._escape_dot(str(cid))
-                        )
+                        ('"{0}" ' + edge + ' "{1}"').format(self._escape_dot(str(nid)), self._escape_dot(str(cid)))
                     )
 
         # write nodes and connections to dot format
