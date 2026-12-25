@@ -249,7 +249,9 @@ class Tree(object):
 
         def _append_node(subtree, parent_id=None):
             for tag, node_info in subtree.items():
-                node_id = node_info.get("id") or None
+                node_id = node_info.get("id")
+                if not node_id and node_id != 0:  # 0 is a valid identifier
+                    node_id = None
                 node_data = node_info.get("data")
 
                 node = tree.create_node(tag=tag, identifier=node_id, parent=parent_id, data=node_data)

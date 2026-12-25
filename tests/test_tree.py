@@ -648,6 +648,23 @@ class TreeCase(unittest.TestCase):
         self.assertEqual(wi.children(wi.root)[0].identifier, c1.identifier)
         self.assertEqual(wi.children(wi.root)[1].identifier, c2.identifier)
 
+    def test_from_json_with_zero_identifier(self):
+        t = Tree()
+        t.create_node("root", identifier=0)
+        t.create_node("child", identifier=1, parent=0)
+
+        restored = Tree.from_json(t.to_json(with_identifier=True))
+
+        self.assertEqual(restored.root, 0)
+        self.assertEqual(restored.parent(1).identifier, 0)
+
+    def test_from_json_with_empty_identifier(self):
+        """An empty identifier is replaced with a generated one."""
+        restored = Tree.from_json('{"root": {"id": "", "children": [{"child": {"id": ""}}]}}')
+
+        self.assertEqual(restored.size(), 2)
+        self.assertNotIn("", restored)
+
     def test_siblings(self):
         self.assertEqual(len(self.tree.siblings("hárry")) == 0, True)
         self.assertEqual(self.tree.siblings("jane")[0].identifier == "bill", True)
