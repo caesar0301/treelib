@@ -2145,13 +2145,17 @@ class Tree(object):
         """Exports the tree in the dot format of the graphviz software"""
         nodes, connections = [], []
         if self.nodes:
-            for n in self.expand_tree(
-                mode=self.WIDTH,
-                filter=filter,
-                key=key,
-                reverse=reverse,
-                sorting=sorting,
-            ):
+            exported = list(
+                self.expand_tree(
+                    mode=self.WIDTH,
+                    filter=filter,
+                    key=key,
+                    reverse=reverse,
+                    sorting=sorting,
+                )
+            )
+            exported_set = set(exported)
+            for n in exported:
                 nid = self[n].identifier
                 label = str(self[n].tag).translate(str.maketrans({'"': r"\""}))
                 state = '"{0}" [label="{1}", shape={2}]'.format(nid, label, shape)
@@ -2159,6 +2163,8 @@ class Tree(object):
 
                 for c in self.children(nid):
                     cid = c.identifier
+                    if cid not in exported_set:
+                        continue
                     edge = "->" if graph == "digraph" else "--"
                     connections.append(('"{0}" ' + edge + ' "{1}"').format(nid, cid))
 
