@@ -919,6 +919,21 @@ Hárry
         for nid in ("c", "d", "d1"):
             self.assertIsNot(t1[nid], t2[nid])
 
+    def test_merge_deep_into_empty_tree(self):
+        t1 = Tree(identifier="t1")
+        t2 = self.get_t2()
+        root = t2.root
+        t2[root].data = {"value": 1}
+        expected = t2.to_dict(with_data=True, with_identifier=True)
+
+        t1.merge(nid=None, new_tree=t2, deep=True)
+
+        self.assertEqual(t1.to_dict(with_data=True, with_identifier=True), expected)
+        for nid in t2.nodes:
+            self.assertIsNot(t1[nid], t2[nid])
+        t1[root].data["value"] = 2
+        self.assertEqual(t2.to_dict(with_data=True, with_identifier=True), expected)
+
     def test_paste_duplicate_nodes(self):
         t1 = Tree()
         t1.create_node(identifier="A")

@@ -1559,7 +1559,7 @@ class Tree(object):
         if nid is None:
             if self.root is None:
                 new_tree_root = new_tree[new_tree.root]
-                self.add_node(new_tree_root)
+                self.add_node(deepcopy(new_tree_root) if deep else new_tree_root)
                 nid = new_tree.root
             else:
                 raise ValueError('Must define "nid" under which new tree is merged.')
