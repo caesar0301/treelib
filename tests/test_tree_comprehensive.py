@@ -85,6 +85,24 @@ class TreeComprehensiveTestCase(unittest.TestCase):
             self.assertIn("Child A", output)
             self.assertNotIn("Child B", output)
 
+    def test_to_graphviz_filter_omits_edges_to_filtered_nodes(self):
+        """Test that graphviz export has no edges to nodes the filter removed."""
+        tree = Tree()
+        tree.create_node("Root", "root")
+        tree.create_node("Keep", "keep", parent="root")
+        tree.create_node("Drop", "drop", parent="root")
+        tree.create_node("Leaf", "leaf", parent="keep")
+        tree.create_node("Below", "below", parent="drop")
+
+        with patch("sys.stdout", new_callable=io.StringIO) as mock_stdout:
+            tree.to_graphviz(filter=lambda node: node.tag != "Drop")
+            output = mock_stdout.getvalue()
+
+        self.assertIn('"root" -> "keep"', output)
+        self.assertIn('"keep" -> "leaf"', output)
+        self.assertNotIn("drop", output)
+        self.assertNotIn("below", output)
+
     def test_to_graphviz_with_sorting(self):
         """Test to_graphviz with custom sorting."""
         with patch("sys.stdout", new_callable=io.StringIO) as mock_stdout:
