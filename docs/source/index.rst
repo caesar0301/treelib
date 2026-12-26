@@ -432,7 +432,21 @@ JSON Export/Import
     formatted_json = json.dumps(json.loads(tree.to_json()), indent=2)
 
 Dictionary Conversion
---------------------
+---------------------
+
+``Tree.from_map()`` builds a tree from a mapping of child names to parent
+names. Use ``None`` for the root's parent:
+
+.. code-block:: python
+
+    from treelib import Tree
+
+    tree = Tree.from_map({"root": None, "child": "root"})
+    assert tree.parent("child").identifier == "root"
+    assert tree.to_dict() == {"root": {"children": ["child"]}}
+
+``to_dict()`` produces a nested export, not the child-to-parent mapping
+accepted by ``from_map()``. The two methods are not inverses.
 
 .. code-block:: python
 
@@ -444,6 +458,25 @@ Dictionary Conversion
 
     # Custom sorting
     tree_dict = tree.to_dict(sort=True, reverse=True)
+
+To reload exported nodes with their identifiers and data, use
+``to_json(with_identifier=True, with_data=True)`` and ``Tree.from_json()``.
+Node data must be JSON serializable:
+
+.. code-block:: python
+
+    from treelib import Tree
+
+    original = Tree()
+    original.create_node("Root", "root", data={"active": True})
+    original.create_node("Child", "child", parent="root", data={"count": 2})
+    restored = Tree.from_json(original.to_json(with_identifier=True, with_data=True))
+
+    assert restored.parent("child").identifier == "root"
+    assert restored["child"].data == {"count": 2}
+    assert restored.to_dict(with_identifier=True, with_data=True) == original.to_dict(
+        with_identifier=True, with_data=True
+    )
 
 File Operations
 ---------------
