@@ -868,6 +868,90 @@ Hárry
         self.assertEqual(node.size, 1024)
         self.assertEqual(tree["big_file"].size, 1024)
 
+    def test_copy_and_subtree_preserve_node_class(self):
+        class FileNode(Node):
+            def __init__(self, tag=None, identifier=None, size=0, **kwargs):
+                super().__init__(tag=tag, identifier=identifier, **kwargs)
+                self.size = size
+
+        tree = Tree(node_class=FileNode)
+        tree.create_node("Root", "root", size=10)
+        tree.create_node("Dir", "dir", parent="root", size=20)
+
+        for deep in (False, True):
+            with self.subTest(deep=deep):
+                copied = Tree(tree, deep=deep)
+                self.assertIs(copied.node_class, FileNode)
+                added = copied.create_node("File", "file", parent="dir", size=30)
+                self.assertIsInstance(added, FileNode)
+                self.assertEqual(added.size, 30)
+                with self.assertRaises(OSError):
+                    copied.add_node(Node("Plain", "plain"), parent="dir")
+
+        sub = tree.subtree("dir")
+        self.assertIs(sub.node_class, FileNode)
+        sub_child = sub.create_node("SubFile", "sub_file", parent="dir", size=40)
+        self.assertIsInstance(sub_child, FileNode)
+        self.assertEqual(sub_child.size, 40)
+
+        empty_sub = tree.subtree(None)
+        self.assertIs(empty_sub.node_class, FileNode)
+        empty_root = empty_sub.create_node("EmptyRoot", "empty_root", size=5)
+        self.assertIsInstance(empty_root, FileNode)
+        self.assertEqual(empty_root.size, 5)
+
+        empty_removed = tree.remove_subtree(None)
+        self.assertIs(empty_removed.node_class, FileNode)
+
+        removed = tree.remove_subtree("dir")
+        self.assertIs(removed.node_class, FileNode)
+        removed_child = removed.create_node("RemovedFile", "removed_file", parent="dir", size=50)
+        self.assertIsInstance(removed_child, FileNode)
+        self.assertEqual(removed_child.size, 50)
+
+    def test_copy_and_clone_node_class_precedence_and_subclass_compat(self):
+        class FileNode(Node):
+            pass
+
+        class OtherNode(Node):
+            pass
+
+        class FileTree(Tree):
+            node_class = FileNode
+
+        class NarrowTree(Tree):
+            def __init__(self, identifier=None, tree=None, deep=False):
+                super().__init__(identifier=identifier, tree=tree, deep=deep)
+
+        source = Tree(node_class=FileNode)
+        source.create_node("Root", "root")
+
+        # Explicit node_class overrides inherited node_class, including resetting to Node.
+        self.assertIs(Tree(source, node_class=OtherNode).node_class, OtherNode)
+        self.assertIs(Tree(source, node_class=Node).node_class, Node)
+
+        # Copying a plain Tree into a subclass with its own node_class keeps the subclass default.
+        plain = Tree()
+        plain.create_node("Root", "root")
+        self.assertIs(FileTree(plain).node_class, FileNode)
+
+        # Copying an instance of the same subclass keeps its instance-level node_class override.
+        customized = FileTree(node_class=OtherNode)
+        customized.create_node("Root", "root")
+        self.assertIs(FileTree(customized).node_class, OtherNode)
+        self.assertIs(customized.subtree("root").node_class, OtherNode)
+
+        # Subclasses whose __init__ does not accept node_class still clone cleanly.
+        narrow = NarrowTree()
+        narrow.node_class = FileNode
+        narrow.create_node("Root", "root")
+        self.assertIs(narrow.subtree("root").node_class, FileNode)
+        self.assertIs(narrow._clone(with_tree=True).node_class, FileNode)
+
+        # Copying or cloning a default Tree does not set an unnecessary instance attribute.
+        self.assertNotIn("node_class", Tree(plain).__dict__)
+        self.assertNotIn("node_class", plain.subtree("root").__dict__)
+
     def test_shallow_copy_hermetic_pointers(self):
         # tree 1
         # Hárry
