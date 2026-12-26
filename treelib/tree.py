@@ -223,6 +223,12 @@ class Tree(object):
         if node_class:
             assert issubclass(node_class, Node)
             self.node_class = node_class
+        elif (
+            tree is not None
+            and tree.node_class is not self.node_class
+            and (issubclass(tree.node_class, self.node_class) or isinstance(tree, self.__class__))
+        ):
+            self.node_class = tree.node_class
 
         #: dictionary, identifier: Node object
         self._nodes: NodeDict = {}
@@ -309,7 +315,10 @@ class Tree(object):
                 enhanced = EnhancedTree(metadata={"version": "1.0"})
                 subtree = enhanced.subtree("node_id")  # Preserves metadata
         """
-        return self.__class__(identifier=identifier, tree=self if with_tree else None, deep=deep)
+        clone = self.__class__(identifier=identifier, tree=self if with_tree else None, deep=deep)
+        if clone.node_class is not self.node_class:
+            clone.node_class = self.node_class
+        return clone
 
     @property
     def identifier(self) -> Optional[str]:
