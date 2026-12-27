@@ -701,6 +701,18 @@ Hárry
 
         assert str(self.tree) == encode(expected_result)
 
+    def test_show_with_nested_render(self):
+        expected = str(self.tree)
+        snapshots = []
+
+        def include(node):
+            if node.identifier == self.tree.root:
+                snapshots.append(str(self.tree))
+            return True
+
+        self.assertEqual(self.tree.show(filter=include, stdout=False), expected)
+        self.assertEqual(snapshots, [expected])
+
     def test_show(self):
         if sys.version_info[0] < 3:
             reload(sys)  # noqa: F821
