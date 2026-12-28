@@ -19,6 +19,37 @@ from treelib.exceptions import (
 )
 
 
+class SubtreeTagOrderTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tree = Tree()
+        self.tree.create_node("root", "r")
+        self.tree.create_node("branch", "b", parent="r")
+        self.tree.create_node("z", "first", parent="b")
+        self.tree.create_node(1, "second", parent="b")
+
+    def test_remove_node_with_mixed_tags(self):
+        self.assertEqual(self.tree.remove_node("b"), 3)
+        self.assertTrue(self.tree["r"].is_leaf(self.tree.identifier))
+
+    def test_leaves_with_mixed_tags(self):
+        self.assertEqual([n.identifier for n in self.tree.leaves("r")], ["first", "second"])
+
+    def test_subtree_with_mixed_tags(self):
+        self.assertEqual(list(self.tree.subtree("b").nodes), ["b", "first", "second"])
+        self.assertEqual(len(self.tree), 4)
+
+    def test_remove_subtree_with_mixed_tags(self):
+        removed = self.tree.remove_subtree("b")
+        self.assertEqual(list(removed.nodes), ["b", "first", "second"])
+        self.assertTrue(self.tree["r"].is_leaf(self.tree.identifier))
+
+    def test_comparable_tags_keep_sorted_order(self):
+        self.tree["second"].tag = "a"
+        self.assertEqual([n.identifier for n in self.tree.leaves("b")], ["second", "first"])
+        self.assertEqual(list(self.tree.subtree("b").nodes), ["b", "second", "first"])
+        self.assertEqual(list(self.tree.remove_subtree("b").nodes), ["b", "second", "first"])
+
+
 class TreeEdgeCasesTestCase(unittest.TestCase):
     """Edge case tests for Tree class."""
 
