@@ -1684,6 +1684,8 @@ class Tree(object):
 
         if not self.contains(nid):
             raise NodeIDAbsentError("Node '%s' is not in the tree" % nid)
+        if st.identifier == self._identifier:
+            raise ValueError("Subtree identifier must differ from the source tree identifier.")
         st.root = nid
 
         # in original tree, the removed nid will be unreferenced from its
@@ -1940,6 +1942,8 @@ class Tree(object):
 
         if not self.contains(nid):
             raise NodeIDAbsentError("Node '%s' is not in the tree" % nid)
+        if st.identifier == self._identifier:
+            raise ValueError("Subtree identifier must differ from the source tree identifier.")
 
         st.root = nid
         for node_n in self.expand_tree(nid):

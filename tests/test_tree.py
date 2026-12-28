@@ -579,6 +579,50 @@ class TreeCase(unittest.TestCase):
         self.assertIsNone(self.tree.root)
         self.assertEqual(len(self.tree.nodes.keys()), 0)
 
+    def test_subtree_rejects_source_tree_identifier(self):
+        tree = Tree(identifier="main")
+        tree.create_node("Root", "r")
+        tree.create_node("A", "a", parent="r")
+        tree.create_node("B", "b", parent="a")
+
+        with self.assertRaises(ValueError):
+            tree.subtree("a", identifier="main")
+        with self.assertRaises(ValueError):
+            tree.subtree("r", identifier="main")
+
+        self.assertEqual(tree.root, "r")
+        self.assertEqual(set(tree.nodes), {"r", "a", "b"})
+        self.assertEqual(tree.parent("a").identifier, "r")
+        self.assertEqual(tree.parent("b").identifier, "a")
+        self.assertEqual(tree.is_branch("r"), ["a"])
+        self.assertEqual(tree.is_branch("a"), ["b"])
+
+        empty = tree.subtree(None, identifier="main")
+        self.assertEqual(len(empty), 0)
+        self.assertIsNone(empty.root)
+
+    def test_remove_subtree_rejects_source_tree_identifier(self):
+        tree = Tree(identifier="main")
+        tree.create_node("Root", "r")
+        tree.create_node("A", "a", parent="r")
+        tree.create_node("B", "b", parent="a")
+
+        with self.assertRaises(ValueError):
+            tree.remove_subtree("a", identifier="main")
+        with self.assertRaises(ValueError):
+            tree.remove_subtree("r", identifier="main")
+
+        self.assertEqual(tree.root, "r")
+        self.assertEqual(set(tree.nodes), {"r", "a", "b"})
+        self.assertEqual(tree.parent("a").identifier, "r")
+        self.assertEqual(tree.parent("b").identifier, "a")
+        self.assertEqual(tree.is_branch("r"), ["a"])
+        self.assertEqual(tree.is_branch("a"), ["b"])
+
+        empty = tree.remove_subtree(None, identifier="main")
+        self.assertEqual(len(empty), 0)
+        self.assertIsNone(empty.root)
+
     def test_to_json(self):
         self.assertEqual.__self__.maxDiff = None
         self.tree.to_json()
