@@ -919,6 +919,42 @@ Hárry
         for nid in ("c", "d", "d1"):
             self.assertIsNot(t1[nid], t2[nid])
 
+    def test_merge_duplicate_nodes_atomic(self):
+        # Earlier valid siblings must not be pasted when a later subtree collides.
+        t1 = Tree()
+        t1.create_node("Root", "r")
+        t1.create_node("Existing", "dup", parent="r")
+        before_render = t1.show(stdout=False)
+
+        t2 = Tree()
+        t2.create_node("Root2", "r2")
+        t2.create_node("NewOK", "ok", parent="r2")
+        t2.create_node("Branch", "branch", parent="r2")
+        t2.create_node("Conflict", "dup", parent="branch")
+        t2_render = t2.show(stdout=False)
+
+        with self.assertRaises(ValueError) as e:
+            t1.merge("r", t2)
+        self.assertEqual(e.exception.args, ("Duplicated nodes ['dup'] exists.",))
+        self.assertEqual(set(t1.nodes.keys()), {"r", "dup"})
+        self.assertEqual([n.identifier for n in t1.children("r")], ["dup"])
+        self.assertEqual(t1.show(stdout=False), before_render)
+        self.assertEqual(t2.show(stdout=False), t2_render)
+
+        # Missing target nid should take precedence over duplicate IDs.
+        with self.assertRaises(NodeIDAbsentError):
+            t1.merge("missing", t2)
+        self.assertEqual(set(t1.nodes.keys()), {"r", "dup"})
+
+        # A source tree whose root ID matches an existing node is still allowed,
+        # because merge() does not paste the source root into a non-empty tree.
+        t3 = Tree()
+        t3.create_node("OtherRoot", "r")
+        t3.create_node("Fresh", "fresh", parent="r")
+        t1.merge("r", t3)
+        self.assertEqual(set(t1.nodes.keys()), {"r", "dup", "fresh"})
+        self.assertEqual(t1.parent("fresh").identifier, "r")
+
     def test_paste_duplicate_nodes(self):
         t1 = Tree()
         t1.create_node(identifier="A")
