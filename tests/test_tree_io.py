@@ -36,6 +36,18 @@ class TreeIOTestCase(unittest.TestCase):
         self.data_tree.create_node("Frontend", "frontend", parent="project", data={"tech": "React", "team_size": 3})
         self.data_tree.create_node("Backend", "backend", parent="project", data={"tech": "Python", "team_size": 5})
 
+    def test_show_filters_starting_node(self):
+        for nid in ("ceo", "cto"):
+            with self.subTest(nid=nid):
+                result = self.company_tree.show(nid=nid, filter=lambda node: node.identifier != nid, stdout=False)
+                self.assertEqual(result, "")
+
+    def test_save2file_filters_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "tree.txt")
+            self.company_tree.save2file(path, filter=lambda node: node.identifier != "ceo")
+            self.assertEqual(os.path.getsize(path), 0)
+
     def test_save2file_comprehensive(self):
         """Test save2file with comprehensive scenarios."""
         with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:

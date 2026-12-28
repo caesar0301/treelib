@@ -572,6 +572,8 @@ class Tree(object):
         node = self[nid]
 
         if level == self.ROOT:
+            if not filter_(node):
+                return
             yield "", node
         else:
             leading = "".join(
@@ -583,7 +585,7 @@ class Tree(object):
             lasting = dt_line_corner if is_last[-1] else dt_line_box
             yield leading + lasting, node
 
-        if filter_(node) and node.expanded:
+        if node.expanded:
             children = [self[i] for i in node.successors(self._identifier) if filter_(self[i])]
             idxlast = len(children) - 1
             if sorting:
