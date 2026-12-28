@@ -55,6 +55,31 @@ class TreeEdgeCasesTestCase(unittest.TestCase):
         with self.assertRaises(NodeIDAbsentError):
             empty_tree.level("nonexistent")
 
+    def test_empty_tree_str(self):
+        """Test str() on empty and emptied trees."""
+        empty_tree = Tree()
+        self.assertEqual(str(empty_tree), "")
+        self.assertEqual(empty_tree._reader, "")
+
+        # Tree emptied via remove_node()
+        removed_tree = Tree()
+        removed_tree.create_node("Root", "root")
+        removed_tree.create_node("Child", "child", parent="root")
+        removed_tree.remove_node("root")
+        self.assertEqual(str(removed_tree), "")
+
+        # Tree emptied via remove_subtree()
+        subtree_tree = Tree()
+        subtree_tree.create_node("Root", "root")
+        subtree_tree.remove_subtree("root")
+        self.assertEqual(str(subtree_tree), "")
+
+        # Invalid root ID should still raise NodeIDAbsentError
+        corrupted_tree = Tree()
+        corrupted_tree.root = "missing"
+        with self.assertRaises(NodeIDAbsentError):
+            str(corrupted_tree)
+
     def test_single_node_tree(self):
         """Test operations on single node tree."""
         single_tree = Tree()

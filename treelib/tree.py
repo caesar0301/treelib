@@ -446,6 +446,8 @@ class Tree(object):
                 logger.info(f"Current tree structure:\n{tree}")
         """
         self._reader = ""
+        if self.root is None:
+            return self._reader
 
         def write(line):
             self._reader += line.decode("utf-8") + "\n"
