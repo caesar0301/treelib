@@ -1563,7 +1563,17 @@ class Tree(object):
                 nid = new_tree.root
             else:
                 raise ValueError('Must define "nid" under which new tree is merged.')
-        for child in new_tree.children(new_tree.root):
+            children = new_tree.children(new_tree.root)
+        else:
+            children = new_tree.children(new_tree.root)
+            if children:
+                if not self.contains(nid):
+                    raise NodeIDAbsentError("Node '%s' is not in the tree" % nid)
+                # Validate all incoming nodes before pasting any sibling subtree.
+                set_joint = (set(new_tree._nodes) - {new_tree.root}) & set(self._nodes)
+                if set_joint:
+                    raise ValueError("Duplicated nodes %s exists." % list(map(text, set_joint)))
+        for child in children:
             self.paste(nid=nid, new_tree=new_tree.subtree(child.identifier), deep=deep)
 
     def paste(self, nid: str, new_tree: "Tree", deep: bool = False) -> None:
