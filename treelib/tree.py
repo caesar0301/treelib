@@ -846,8 +846,12 @@ class Tree(object):
                 # Use before operations
                 if tree.contains("node_id"):
                     tree.move_node("node_id", "new_parent")
+
+        .. note::
+            This is a thin alias of ``nid in tree``; the membership test lives
+            in :meth:`__contains__` so both spellings cannot drift apart.
         """
-        return True if nid in self._nodes else False
+        return nid in self
 
     def create_node(
         self,
