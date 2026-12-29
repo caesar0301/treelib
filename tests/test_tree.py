@@ -7,6 +7,7 @@ import io
 import os
 import sys
 import unittest
+import warnings
 
 from treelib import Node, Tree
 from treelib.exceptions import (
@@ -816,9 +817,39 @@ Hárry
         self.assertTrue(n.identifier == "jane")
 
         # Failed to modify
-        n.identifier = "xyz"
+        with self.assertWarnsRegex(UserWarning, "update_node") as caught:
+            n.identifier = "xyz"
+        self.assertEqual(os.path.basename(caught.filename), os.path.basename(__file__))
         self.assertTrue(tree.get_node("xyz") is None)
         self.assertTrue(tree.get_node("jane").identifier == "xyz")
+
+    def test_modify_root_identifier_directly_warns(self):
+        tree = Tree()
+        tree.create_node("Harry", "harry")
+        tree.create_node("Jane", "jane", parent="harry")
+        with self.assertWarnsRegex(UserWarning, "update_node"):
+            tree["harry"].identifier = "xyz"
+
+    def test_modify_node_identifier_without_warning(self):
+        tree = Tree()
+        tree.create_node("Harry", "harry")
+        jane = tree.create_node("Jane", "jane", parent="harry")
+        tree.create_node("Bill", "bill", parent="jane")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            # Same value, nothing to update
+            jane.identifier = "jane"
+            # Safe rename of an inner node and of the root
+            tree.update_node("jane", identifier="xyz")
+            tree.update_node("harry", identifier="root")
+            # A removed node can be renamed and added again
+            tree.remove_node("xyz")
+            jane.identifier = "jane"
+            tree.add_node(jane, parent="root")
+        self.assertEqual(tree.parent("jane").identifier, "root")
+        # The node is still protected after update_node()
+        with self.assertWarnsRegex(UserWarning, "update_node"):
+            jane.identifier = "abc"
 
     def test_modify_node_identifier_recursively(self):
         tree = Tree()
