@@ -1978,7 +1978,11 @@ class Tree(object):
                 # * Update tree registration of var _nodes
                 # * Update tree root if necessary
                 cn = self._nodes.pop(nid)
-                setattr(cn, "identifier", val)
+                cn._updated_by_tree = True
+                try:
+                    setattr(cn, "identifier", val)
+                finally:
+                    del cn._updated_by_tree
                 self._nodes[val] = cn
 
                 if cn.predecessor(self._identifier) is not None:

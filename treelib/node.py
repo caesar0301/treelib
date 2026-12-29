@@ -85,6 +85,9 @@ class Node(object):
     _PredecessorDict = StrDict
     _SuccessorDict = StrListDict
 
+    #: True while Tree.update_node() is changing the identifier
+    _updated_by_tree: bool = False
+
     def __init__(
         self,
         tag: Optional[str] = None,
@@ -200,6 +203,10 @@ class Node(object):
             self._identifier = str(uuid.uuid1())
         else:
             self._identifier = nid
+
+    def _has_links(self) -> bool:
+        """Check if this node is linked to a parent or children in any tree."""
+        return any(nid is not None for nid in self._predecessor.values()) or any(self._successors.values())
 
     @property
     @deprecated(alias="node.predecessor")
@@ -522,8 +529,9 @@ class Node(object):
         """
         Set the unique identifier of this node.
 
-        Updates the node's identifier while maintaining data integrity.
-        The new identifier must be unique within any trees containing this node.
+        Only the node itself is changed. Trees containing this node keep using
+        the old identifier, so a warning is issued if the node is still linked
+        to a parent or children.
 
         Args:
             value: New unique identifier for this node. Cannot be None.
@@ -543,6 +551,12 @@ class Node(object):
         if value is None:
             print("WARNING: node ID can not be None")
         else:
+            if not self._updated_by_tree and value != self._identifier and self._has_links():
+                warn(
+                    "Changing the identifier of node '%s' directly does not update the tree it belongs to; "
+                    "use Tree.update_node() instead." % (self._identifier,),
+                    stacklevel=2,
+                )
             self._set_identifier(value)
 
     def is_leaf(self, tree_id: Optional[str] = None) -> bool:
