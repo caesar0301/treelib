@@ -1258,6 +1258,16 @@ Hárry
         with self.assertRaises(OSError):
             error_tree.add_node("not_a_node")
 
+    def test_contains_matches_membership_operator(self):
+        """contains() and the `in` operator agree for present, absent and None ids"""
+        self.assertTrue(self.tree.contains("hárry"))
+        self.assertTrue("hárry" in self.tree)
+        self.assertFalse(self.tree.contains("nonexistent"))
+        self.assertFalse("nonexistent" in self.tree)
+        self.assertEqual(self.tree.contains(None), None in self.tree)
+        for nid in ("hárry", "jane", "nonexistent", None):
+            self.assertEqual(self.tree.contains(nid), nid in self.tree)
+
     def test_special_methods_comprehensive(self):
         """Test __contains__, __len__, __str__, __getitem__ methods"""
         # Test __contains__
