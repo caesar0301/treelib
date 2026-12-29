@@ -1226,6 +1226,14 @@ class Tree(object):
             fpointer = []
         return fpointer
 
+    def _subtree_ids(self, nid: str) -> StrList:
+        """Keep tag order when possible, otherwise use insertion order."""
+        try:
+            # Finish traversal before callers copy or detach any nodes.
+            return list(self.expand_tree(nid))
+        except TypeError:
+            return list(self.expand_tree(nid, sorting=False))
+
     def leaves(self, nid: Optional[str] = None) -> NodeList:
         """
         Get all leaf nodes in the tree or subtree.
@@ -1265,7 +1273,7 @@ class Tree(object):
                 if node.is_leaf(self._identifier):
                     leaves.append(node)
         else:
-            for node in self.expand_tree(nid):
+            for node in self._subtree_ids(nid):
                 if self[node].is_leaf(self._identifier):
                     leaves.append(self[node])
         return leaves
@@ -1644,7 +1652,7 @@ class Tree(object):
         parent = self[identifier].predecessor(self._identifier)
 
         # Remove node and its children
-        removed = list(self.expand_tree(identifier))
+        removed = list(self.expand_tree(identifier, sorting=False))
 
         for id_ in removed:
             if id_ == self.root:
@@ -1690,7 +1698,7 @@ class Tree(object):
         # parents children
         parent = self[nid].predecessor(self._identifier)
 
-        removed = list(self.expand_tree(nid))
+        removed = self._subtree_ids(nid)
         for id_ in removed:
             if id_ == self.root:
                 self.root = None
@@ -1942,7 +1950,7 @@ class Tree(object):
             raise NodeIDAbsentError("Node '%s' is not in the tree" % nid)
 
         st.root = nid
-        for node_n in self.expand_tree(nid):
+        for node_n in self._subtree_ids(nid):
             st._nodes.update({self[node_n].identifier: self[node_n]})
             # define nodes parent/children in this tree
             # all pointers are the same as copied tree, except the root
