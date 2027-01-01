@@ -2216,16 +2216,17 @@ class Tree(object):
         if root_node is None:
             raise ValueError("cannot find root")
 
-        tree.create_node(root_node, id_func(root_node), data=data_func(root_node))
-        queue = [root_node]
+        root = tree.create_node(root_node, id_func(root_node), data=data_func(root_node))
+        # Keep the assigned identifier: id_func may generate a fresh ID on each call.
+        queue = [(root_node, root.identifier)]
         while len(queue) > 0:
-            parent_node = queue.pop()
+            parent_node, parent_id = queue.pop()
             for child in parent_child_dict.get(parent_node, []):
-                tree.create_node(
+                node = tree.create_node(
                     child,
                     id_func(child),
-                    parent=id_func(parent_node),
+                    parent=parent_id,
                     data=data_func(child),
                 )
-                queue.append(child)
+                queue.append((child, node.identifier))
         return tree
