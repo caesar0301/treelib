@@ -210,6 +210,18 @@ class TreeIOTestCase(unittest.TestCase):
         self.assertNotIn("ceo", tree)
         self.assertNotIn("cto", tree)
 
+    def test_from_map_reuses_generated_parent_ids(self):
+        ids = iter(["id-1", "id-2", "id-3", "id-4"])
+        tree = Tree.from_map(
+            {"root": None, "left": "root", "right": "root", "leaf": "left"},
+            id_func=lambda tag: next(ids),
+        )
+
+        self.assertEqual(tree.root, "id-1")
+        self.assertEqual(tree.parent("id-2").identifier, "id-1")
+        self.assertEqual(tree.parent("id-3").identifier, "id-1")
+        self.assertEqual(tree.parent("id-4").identifier, "id-2")
+
     def test_from_map_with_data_func(self):
         """Test from_map with custom data function."""
         child_parent_dict = {"root": None, "child1": "root", "child2": "root"}
