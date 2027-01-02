@@ -92,6 +92,25 @@ class TreePerformanceTestCase(unittest.TestCase):
 
             print(f"{method_name} traversal: {traversal_time:.3f}s for {len(nodes)} nodes")
 
+    def test_depth_with_shared_ancestors(self):
+        class CountingTree(Tree):
+            lookups = 0
+
+            def __getitem__(self, nid):
+                self.lookups += 1
+                return super().__getitem__(nid)
+
+        tree = CountingTree()
+        tree.create_node(identifier=0)
+        for nid in range(1, 101):
+            tree.create_node(identifier=nid, parent=nid - 1)
+        for nid in range(101, 201):
+            tree.create_node(identifier=nid, parent=100)
+
+        tree.lookups = 0
+        self.assertEqual(tree.depth(), 101)
+        self.assertLessEqual(tree.lookups, 3 * len(tree))
+
     def test_wide_tree_traversal(self):
         """Visiting a leaf should not copy all its remaining siblings."""
         tree = Tree()

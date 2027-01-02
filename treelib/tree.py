@@ -938,23 +938,23 @@ class Tree(object):
                 if tree.depth() > 5:
                     print("Tree is quite deep")
         """
-        ret = 0
-        if node is None:
-            # Get maximum level of this tree
-            leaves = self.leaves()
-            for leave in leaves:
-                level = self.level(leave.identifier)
-                ret = level if level >= ret else ret
-        else:
-            # Get level of the given node
-            if not isinstance(node, self.node_class):
-                nid = node
-            else:
-                nid = node.identifier
+        if node is not None:
+            nid = node.identifier if isinstance(node, self.node_class) else node
             if not self.contains(nid):
                 raise NodeIDAbsentError("Node '%s' is not in the tree" % nid)
-            ret = self.level(nid)
-        return ret
+            return self.level(nid)
+
+        if self.root is None:
+            return 0
+
+        max_depth = 0
+        stack = [(self.root, 0)]
+        while stack:
+            nid, level = stack.pop()
+            max_depth = max(max_depth, level)
+            for child in self[nid].successors(self._identifier):
+                stack.append((child, level + 1))
+        return max_depth
 
     def expand_tree(
         self,
